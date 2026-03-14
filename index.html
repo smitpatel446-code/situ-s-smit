@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>💕 Smit & Situ's Secret Zone</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #ff4d7e;
+    --pink-light: #ff85a2;
+    --purple: #a855f7;
+    --gold: #ffd700;
+    --bg: #0d0015;
+    --card: rgba(255,255,255,0.06);
+    --smit: #4facfe;
+    --situ: #ff4d7e;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* STARFIELD */
+  .stars {
+    position: fixed; top:0; left:0; width:100%; height:100%;
+    pointer-events: none; z-index: 0;
+    background: 
+      radial-gradient(ellipse at 20% 50%, rgba(168,85,247,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(255,77,126,0.15) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(79,172,254,0.1) 0%, transparent 40%);
+  }
+
+  /* LOCK SCREEN */
+  #lockScreen {
+    position: fixed; inset: 0; z-index: 1000;
+    background: radial-gradient(ellipse at center, #1a0030 0%, #0d0015 100%);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 24px;
+  }
+
+  .lock-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    background: linear-gradient(135deg, #ff4d7e, #a855f7, #4facfe);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-align: center; line-height: 1.2;
+  }
+
+  .lock-emoji { font-size: 5rem; animation: heartbeat 1.5s ease-in-out infinite; }
+
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); }
+    14% { transform: scale(1.3); }
+    28% { transform: scale(1); }
+    42% { transform: scale(1.2); }
+    70% { transform: scale(1); }
+  }
+
+  .pin-display {
+    display: flex; gap: 12px; margin: 8px 0;
+  }
+
+  .pin-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.4);
+    background: transparent;
+    transition: all 0.3s;
+  }
+
+  .pin-dot.filled {
+    background: var(--pink);
+    border-color: var(--pink);
+    box-shadow: 0 0 12px var(--pink);
+  }
+
+  .pin-keypad {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    width: 220px;
+  }
+
+  .pin-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.3rem; font-weight: 800;
+    width: 64px; height: 64px; border-radius: 50%;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .pin-btn:hover { background: rgba(255,77,126,0.3); border-color: var(--pink); transform: scale(1.1); }
+  .pin-btn:active { transform: scale(0.95); }
+
+  .pin-clear {
+    grid-column: 2; background: rgba(255,77,126,0.2) !important;
+    border-color: var(--pink) !important;
+    font-size: 1rem !important;
+  }
+
+  .lock-hint { font-size: 0.8rem; color: rgba(255,255,255,0.3); font-style: italic; }
+  .lock-error { color: var(--pink); font-size: 0.9rem; font-weight: 700; opacity: 0; transition: opacity 0.3s; }
+  .lock-error.show { opacity: 1; }
+
+  /* MAIN APP */
+  #mainApp {
+    display: none; position: relative; z-index: 1;
+    min-height: 100vh; padding: 20px;
+    max-width: 900px; margin: 0 auto;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center; padding: 20px 0 10px;
+  }
+
+  .main-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(1.8rem, 5vw, 3rem);
+    background: linear-gradient(135deg, #ff4d7e, #ffd700, #a855f7);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .subtitle { color: rgba(255,255,255,0.5); font-size: 0.85rem; margin-top: 4px; }
+
+  /* ONLINE INDICATORS */
+  .online-bar {
+    display: flex; justify-content: center; gap: 16px;
+    margin: 20px auto;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 50px; padding: 12px 24px;
+    width: fit-content;
+  }
+
+  .player-badge {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 0.9rem;
+  }
+
+  .online-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: #444; transition: all 0.5s;
+  }
+
+  .online-dot.online {
+    background: #00ff88;
+    box-shadow: 0 0 8px #00ff88, 0 0 16px #00ff88;
+    animation: pulse-green 2s infinite;
+  }
+
+  @keyframes pulse-green {
+    0%,100% { box-shadow: 0 0 8px #00ff88, 0 0 16px #00ff88; }
+    50% { box-shadow: 0 0 12px #00ff88, 0 0 28px #00ff88; }
+  }
+
+  .online-dot.offline { background: #ff4444; box-shadow: 0 0 6px #ff4444; }
+
+  .player-name { font-weight: 900; }
+  .smit-name { color: var(--smit); }
+  .situ-name { color: var(--situ); }
+
+  .hearts-divider { color: var(--gold); font-size: 1.2rem; }
+
+  /* WHO AM I - SELECT */
+  .who-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 20px;
+    text-align: center; margin-bottom: 20px;
+  }
+
+  .who-title { font-size: 0.9rem; color: rgba(255,255,255,0.5); margin-bottom: 12px; }
+
+  .who-btns { display: flex; gap: 12px; justify-content: center; }
+
+  .who-btn {
+    padding: 10px 28px; border-radius: 50px;
+    font-family: 'Nunito', sans-serif; font-weight: 800;
+    font-size: 1rem; cursor: pointer; border: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .smit-btn { background: linear-gradient(135deg, #4facfe, #00f2fe); color: #000; }
+  .situ-btn { background: linear-gradient(135deg, #ff4d7e, #ff85a2); color: #fff; }
+
+  .who-btn:hover { transform: scale(1.05); }
+  .who-btn.active { box-shadow: 0 0 20px currentColor; transform: scale(1.05); }
+
+  /* GAME SECTION */
+  .games-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px; margin-bottom: 20px;
+  }
+
+  .game-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 24px;
+    cursor: pointer; transition: all 0.3s;
+    position: relative; overflow: hidden;
+  }
+
+  .game-card:hover { transform: translateY(-4px); border-color: var(--pink); }
+
+  .game-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, transparent, rgba(255,77,126,0.05));
+    opacity: 0; transition: opacity 0.3s;
+  }
+
+  .game-card:hover::before { opacity: 1; }
+
+  .game-emoji { font-size: 2.5rem; margin-bottom: 8px; }
+  .game-name { font-weight: 900; font-size: 1.1rem; margin-bottom: 4px; }
+  .game-desc { font-size: 0.8rem; color: rgba(255,255,255,0.5); }
+
+  /* ACTIVE GAME PANEL */
+  #gamePanel {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px; padding: 24px;
+    margin-bottom: 20px; display: none;
+  }
+
+  .game-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .game-title { font-family: 'Pacifico', cursive; font-size: 1.4rem; color: var(--pink-light); }
+
+  .close-btn {
+    background: rgba(255,255,255,0.08); border: none;
+    color: #fff; width: 36px; height: 36px; border-radius: 50%;
+    cursor: pointer; font-size: 1.1rem; transition: all 0.2s;
+  }
+
+  .close-btn:hover { background: rgba(255,77,126,0.3); }
+
+  /* SCORE BOARD */
+  .scoreboard {
+    display: flex; justify-content: center; gap: 24px;
+    background: rgba(0,0,0,0.3); border-radius: 16px;
+    padding: 16px; margin: 16px 0;
+  }
+
+  .score-item { text-align: center; }
+  .score-name { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+  .score-val {
+    font-family: 'Pacifico', cursive; font-size: 2.5rem;
+    transition: transform 0.3s;
+  }
+  .score-val.bounce { animation: scoreBounce 0.4s ease; }
+  @keyframes scoreBounce { 0%,100% { transform: scale(1); } 50% { transform: scale(1.4); } }
+
+  .score-divider { font-size: 1.5rem; color: rgba(255,255,255,0.3); align-self: center; }
+
+  /* BUTTONS */
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    border: none; color: #fff;
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 1rem;
+    padding: 12px 28px; border-radius: 50px;
+    cursor: pointer; transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(255,77,126,0.3);
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,77,126,0.5); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-secondary {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(255,255,255,0.2); color: #fff;
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 0.9rem;
+    padding: 10px 20px; border-radius: 50px; cursor: pointer; transition: all 0.2s;
+  }
+
+  .btn-secondary:hover { background: rgba(255,255,255,0.15); }
+
+  /* TRUTH OR DARE */
+  .tod-container { text-align: center; }
+  .tod-choice { display: flex; gap: 16px; justify-content: center; margin: 16px 0; }
+
+  .tod-truth-btn {
+    background: linear-gradient(135deg, #4facfe, #00f2fe);
+    border: none; color: #000; font-family: 'Nunito', sans-serif;
+    font-weight: 900; font-size: 1.1rem; padding: 14px 32px;
+    border-radius: 16px; cursor: pointer; transition: all 0.3s;
+  }
+
+  .tod-dare-btn {
+    background: linear-gradient(135deg, #ff4d7e, #ff0080);
+    border: none; color: #fff; font-family: 'Nunito', sans-serif;
+    font-weight: 900; font-size: 1.1rem; padding: 14px 32px;
+    border-radius: 16px; cursor: pointer; transition: all 0.3s;
+  }
+
+  .tod-truth-btn:hover, .tod-dare-btn:hover { transform: scale(1.05); }
+
+  .tod-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 20px; margin: 16px 0;
+    font-size: 1.1rem; font-weight: 600; min-height: 80px;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center; line-height: 1.5;
+  }
+
+  /* EMOJI WAR */
+  .emoji-war {
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+  }
+
+  .battle-arena {
+    display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px;
+    align-items: center; width: 100%;
+  }
+
+  .fighter {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 16px; text-align: center;
+  }
+
+  .fighter-emoji { font-size: 3rem; }
+  .fighter-name { font-size: 0.75rem; font-weight: 700; margin-top: 8px; }
+
+  .vs-text {
+    font-family: 'Pacifico', cursive; font-size: 1.5rem; color: var(--gold);
+  }
+
+  .emoji-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%;
+  }
+
+  .emoji-pick {
+    background: rgba(255,255,255,0.06);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 8px;
+    font-size: 1.6rem; cursor: pointer;
+    transition: all 0.2s; text-align: center;
+  }
+
+  .emoji-pick:hover { background: rgba(255,77,126,0.2); border-color: var(--pink); transform: scale(1.15); }
+  .emoji-pick.selected { border-color: var(--gold); background: rgba(255,215,0,0.15); transform: scale(1.1); }
+
+  /* SPIN THE BOTTLE */
+  .spin-container { text-align: center; }
+
+  .bottle-wrapper {
+    width: 120px; height: 120px; margin: 20px auto;
+    position: relative;
+  }
+
+  .bottle {
+    font-size: 5rem;
+    display: block;
+    transform-origin: center;
+    transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 1.0);
+    cursor: pointer;
+  }
+
+  .spin-result {
+    font-size: 1.2rem; font-weight: 700; margin: 12px 0;
+    padding: 12px 24px;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    min-height: 50px; display: flex; align-items: center; justify-content: center;
+    text-align: center;
+  }
+
+  /* LOVE QUIZ */
+  .quiz-q {
+    font-size: 1.1rem; font-weight: 700; margin: 16px 0; text-align: center;
+    line-height: 1.5;
+  }
+
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+
+  .quiz-opt {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 12px 18px;
+    cursor: pointer; transition: all 0.2s;
+    font-weight: 600; text-align: left;
+  }
+
+  .quiz-opt:hover { background: rgba(255,77,126,0.15); border-color: var(--pink); }
+  .quiz-opt.correct { background: rgba(0,255,136,0.15); border-color: #00ff88; }
+  .quiz-opt.wrong { background: rgba(255,68,68,0.15); border-color: #ff4444; }
+
+  /* WINNER OVERLAY */
+  #winnerOverlay {
+    position: fixed; inset: 0; z-index: 900;
+    background: rgba(0,0,0,0.85);
+    display: none; align-items: center; justify-content: center;
+    flex-direction: column; gap: 16px;
+    text-align: center; padding: 24px;
+  }
+
+  .winner-title {
+    font-family: 'Pacifico', cursive;
+    font-size: clamp(2rem, 8vw, 4rem);
+    background: linear-gradient(135deg, var(--gold), var(--pink));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    animation: winnerPulse 1s ease-in-out infinite;
+  }
+
+  @keyframes winnerPulse {
+    0%,100% { transform: scale(1); } 50% { transform: scale(1.05); }
+  }
+
+  .winner-emoji { font-size: 6rem; animation: spin 2s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  .confetti { position: absolute; width: 10px; height: 10px; border-radius: 2px; }
+
+  /* STATUS MESSAGES */
+  .status-bar {
+    text-align: center; padding: 10px;
+    font-size: 0.85rem; color: rgba(255,255,255,0.4);
+    font-style: italic;
+  }
+
+  /* FLOATING HEARTS */
+  .floating-heart {
+    position: fixed; pointer-events: none; z-index: 999;
+    font-size: 1.5rem;
+    animation: floatUp 3s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-200px) scale(0.5); }
+  }
+
+  /* CHAT */
+  .chat-section {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 20px; padding: 20px; margin-bottom: 20px;
+  }
+
+  .chat-title { font-weight: 900; margin-bottom: 12px; font-size: 0.9rem; color: var(--pink-light); }
+
+  .chat-messages {
+    height: 150px; overflow-y: auto;
+    background: rgba(0,0,0,0.2); border-radius: 12px;
+    padding: 12px; margin-bottom: 12px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .chat-msg {
+    padding: 8px 12px; border-radius: 12px;
+    font-size: 0.85rem; font-weight: 600; max-width: 80%;
+  }
+
+  .chat-msg.smit { background: rgba(79,172,254,0.2); color: var(--smit); align-self: flex-start; }
+  .chat-msg.situ { background: rgba(255,77,126,0.2); color: #ff85a2; align-self: flex-end; }
+
+  .chat-input-row { display: flex; gap: 8px; }
+
+  .chat-input {
+    flex: 1; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.15); color: #fff;
+    font-family: 'Nunito', sans-serif; font-size: 0.9rem; font-weight: 600;
+    padding: 10px 16px; border-radius: 50px; outline: none;
+  }
+
+  .chat-input:focus { border-color: var(--pink); }
+  .chat-input::placeholder { color: rgba(255,255,255,0.3); }
+
+  /* WAIT STATE */
+  .waiting-anim {
+    display: flex; gap: 6px; justify-content: center; align-items: center;
+    padding: 20px;
+  }
+
+  .waiting-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--pink);
+    animation: waitBounce 1.2s ease-in-out infinite;
+  }
+
+  .waiting-dot:nth-child(2) { animation-delay: 0.2s; background: var(--purple); }
+  .waiting-dot:nth-child(3) { animation-delay: 0.4s; background: var(--smit); }
+
+  @keyframes waitBounce {
+    0%,80%,100% { transform: scale(0.6); opacity: 0.5; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 500px) {
+    .emoji-grid { grid-template-columns: repeat(4, 1fr); }
+    .tod-choice { flex-direction: column; align-items: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<!-- LOCK SCREEN -->
+<div id="lockScreen">
+  <div class="lock-emoji">🔐</div>
+  <div class="lock-title">Smit & Situ's<br>Secret Zone 💕</div>
+  <p style="color:rgba(255,255,255,0.4); font-size:0.85rem;">Enter secret code to enter 🤫</p>
+  <div class="pin-display">
+    <div class="pin-dot" id="d0"></div>
+    <div class="pin-dot" id="d1"></div>
+    <div class="pin-dot" id="d2"></div>
+    <div class="pin-dot" id="d3"></div>
+  </div>
+  <div class="pin-keypad">
+    <button class="pin-btn" onclick="pressPin('1')">1</button>
+    <button class="pin-btn" onclick="pressPin('2')">2</button>
+    <button class="pin-btn" onclick="pressPin('3')">3</button>
+    <button class="pin-btn" onclick="pressPin('4')">4</button>
+    <button class="pin-btn" onclick="pressPin('5')">5</button>
+    <button class="pin-btn" onclick="pressPin('6')">6</button>
+    <button class="pin-btn" onclick="pressPin('7')">7</button>
+    <button class="pin-btn" onclick="pressPin('8')">8</button>
+    <button class="pin-btn" onclick="pressPin('9')">9</button>
+    <button class="pin-btn pin-clear" onclick="clearPin()">⌫</button>
+    <button class="pin-btn" onclick="pressPin('0')">0</button>
+    <button class="pin-btn" onclick="pressPin('💕')" style="font-size:1.3rem">💕</button>
+  </div>
+  <div class="lock-error" id="lockError">❌ Wrong code! Hint: A special date 😉</div>
+  <div class="lock-hint">🔒 Only Smit & Situ know the code...</div>
+</div>
+
+<!-- WINNER OVERLAY -->
+<div id="winnerOverlay">
+  <div id="winnerEmoji" class="winner-emoji">🏆</div>
+  <div class="winner-title" id="winnerTitle">Smit Wins! 🎉</div>
+  <div id="winnerMsg" style="font-size:1.1rem; color:rgba(255,255,255,0.7); max-width:300px;"></div>
+  <button class="btn-primary" onclick="closeWinner()" style="margin-top:16px;">💕 Play Again</button>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <div class="header">
+    <div class="main-title">💕 Smit & Situ 💕</div>
+    <div class="subtitle">Your secret lovey-dovey game zone 🤫</div>
+  </div>
+
+  <!-- ONLINE STATUS -->
+  <div class="online-bar">
+    <div class="player-badge">
+      <div class="online-dot" id="smitDot"></div>
+      <span class="player-name smit-name">💙 Smit</span>
+    </div>
+    <div class="hearts-divider">💞</div>
+    <div class="player-badge">
+      <span class="player-name situ-name">Situ 💗</span>
+      <div class="online-dot" id="situDot"></div>
+    </div>
+  </div>
+
+  <!-- WHO ARE YOU -->
+  <div class="who-card">
+    <div class="who-title">👆 Who are you?</div>
+    <div class="who-btns">
+      <button class="who-btn smit-btn" id="smitWhoBtn" onclick="setPlayer('smit')">💙 I'm Smit</button>
+      <button class="who-btn situ-btn" id="situWhoBtn" onclick="setPlayer('situ')">💗 I'm Situ</button>
+    </div>
+    <div id="playerStatus" style="margin-top:10px; font-size:0.85rem; color:rgba(255,255,255,0.4);"></div>
+  </div>
+
+  <!-- SCORES OVERVIEW -->
+  <div class="scoreboard">
+    <div class="score-item">
+      <div class="score-name smit-name">💙 Smit</div>
+      <div class="score-val" id="totalSmit" style="color: var(--smit);">0</div>
+    </div>
+    <div class="score-divider">vs</div>
+    <div class="score-item">
+      <div class="score-name situ-name">Situ 💗</div>
+      <div class="score-val" id="totalSitu" style="color: var(--situ);">0</div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat-section">
+    <div class="chat-title">💬 Love Chat (only you two can see this!)</div>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg smit">Smit: Hey Situ! 😍</div>
+      <div class="chat-msg situ">Situ: Hiii janu! 🥰</div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Type a love message... 💌" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn-primary" onclick="sendChat()" style="padding:10px 18px;">💌</button>
+    </div>
+  </div>
+
+  <!-- GAME PICKER -->
+  <div style="font-family: 'Pacifico', cursive; font-size: 1.3rem; margin-bottom: 12px; color: var(--gold);">
+    🎮 Pick a Game!
+  </div>
+
+  <div class="games-grid">
+    <div class="game-card" onclick="openGame('tod')">
+      <div class="game-emoji">🎯</div>
+      <div class="game-name">Truth or Dare!</div>
+      <div class="game-desc">Spicy questions & dumb dares for couples 🔥</div>
+    </div>
+    <div class="game-card" onclick="openGame('emoji')">
+      <div class="game-emoji">⚔️</div>
+      <div class="game-name">Emoji War!</div>
+      <div class="game-desc">Pick your emoji fighter — last one standing wins! 😂</div>
+    </div>
+    <div class="game-card" onclick="openGame('spin')">
+      <div class="game-emoji">🍾</div>
+      <div class="game-name">Spin the Bottle!</div>
+      <div class="game-desc">What romantic thing will you do next? Spin it! 😘</div>
+    </div>
+    <div class="game-card" onclick="openGame('quiz')">
+      <div class="game-emoji">💡</div>
+      <div class="game-name">Love Quiz!</div>
+      <div class="game-desc">How well do you know each other? Find out! 🧠</div>
+    </div>
+  </div>
+
+  <!-- GAME PANEL -->
+  <div id="gamePanel">
+    <div class="game-header">
+      <div class="game-title" id="gamePanelTitle">🎯 Truth or Dare</div>
+      <button class="close-btn" onclick="closeGame()">✕</button>
+    </div>
+    <div id="gameContent"></div>
+  </div>
+
+  <div class="status-bar" id="statusBar">💕 Choose a game to play together!</div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// STORAGE (Simulated shared state via localStorage)
+// ═══════════════════════════════════════════════
+const STORAGE_KEY = 'smit_situ_game_v1';
+
+function getState() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultState();
+  } catch { return getDefaultState(); }
+}
+
+function getDefaultState() {
+  return {
+    smitOnline: false, situOnline: false,
+    smitScore: 0, situScore: 0,
+    chat: [
+      { who: 'smit', msg: 'Hey Situ! 😍' },
+      { who: 'situ', msg: 'Hiii janu! 🥰' }
+    ],
+    lastActivity: {},
+    gameState: {}
+  };
+}
+
+function saveState(state) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function updateState(fn) {
+  const s = getState();
+  fn(s);
+  saveState(s);
+  return s;
+}
+
+// ═══════════════════════════════════════════════
+// LOCK SCREEN
+// ═══════════════════════════════════════════════
+let pinEntry = '';
+const SECRET = '1713';
+
+function pressPin(ch) {
+  if (pinEntry.length >= 4) return;
+  pinEntry += ch;
+  updateDots();
+  if (pinEntry.length === 4) {
+    setTimeout(checkPin, 200);
+  }
+}
+
+function clearPin() {
+  pinEntry = pinEntry.slice(0, -1);
+  updateDots();
+  document.getElementById('lockError').classList.remove('show');
+}
+
+function updateDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('d' + i).classList.toggle('filled', i < pinEntry.length);
+  }
+}
+
+function checkPin() {
+  if (pinEntry === SECRET) {
+    document.getElementById('lockScreen').style.transition = 'opacity 0.8s';
+    document.getElementById('lockScreen').style.opacity = '0';
+    setTimeout(() => {
+      document.getElementById('lockScreen').style.display = 'none';
+      document.getElementById('mainApp').style.display = 'block';
+      spawnFloatingHearts();
+      startSync();
+    }, 800);
+  } else {
+    document.getElementById('lockError').classList.add('show');
+    pinEntry = '';
+    updateDots();
+    // Shake
+    const dots = document.querySelector('.pin-display');
+    dots.style.animation = 'shake 0.4s ease';
+    setTimeout(() => dots.style.animation = '', 400);
+  }
+}
+
+// Add shake keyframe
+const shakeStyle = document.createElement('style');
+shakeStyle.textContent = '@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }';
+document.head.appendChild(shakeStyle);
+
+// ═══════════════════════════════════════════════
+// PLAYER & ONLINE STATUS
+// ═══════════════════════════════════════════════
+let currentPlayer = null;
+
+function setPlayer(who) {
+  currentPlayer = who;
+  document.getElementById('smitWhoBtn').classList.toggle('active', who === 'smit');
+  document.getElementById('situWhoBtn').classList.toggle('active', who === 'situ');
+  document.getElementById('playerStatus').textContent = who === 'smit' ? '💙 Playing as Smit!' : '💗 Playing as Situ!';
+  
+  updateState(s => {
+    if (who === 'smit') s.smitOnline = true;
+    else s.situOnline = true;
+    s.lastActivity[who] = Date.now();
+  });
+  
+  renderOnline();
+  spawnFloatingHearts();
+}
+
+function renderOnline() {
+  const s = getState();
+  const smitOn = s.smitOnline && (Date.now() - (s.lastActivity.smit || 0)) < 30000;
+  const situOn = s.situOnline && (Date.now() - (s.lastActivity.situ || 0)) < 30000;
+  
+  const sd = document.getElementById('smitDot');
+  const gd = document.getElementById('situDot');
+  
+  sd.className = 'online-dot ' + (smitOn ? 'online' : 'offline');
+  gd.className = 'online-dot ' + (situOn ? 'online' : 'offline');
+  
+  document.getElementById('totalSmit').textContent = s.smitScore;
+  document.getElementById('totalSitu').textContent = s.situScore;
+}
+
+function heartbeat() {
+  if (!currentPlayer) return;
+  updateState(s => {
+    s.lastActivity[currentPlayer] = Date.now();
+    if (currentPlayer === 'smit') s.smitOnline = true;
+    else s.situOnline = true;
+  });
+}
+
+function startSync() {
+  setInterval(() => {
+    heartbeat();
+    renderOnline();
+    syncChat();
+    syncScores();
+  }, 2000);
+}
+
+// ═══════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════
+function sendChat() {
+  if (!currentPlayer) { alert('Select who you are first! 👆'); return; }
+  const input = document.getElementById('chatInput');
+  const msg = input.value.trim();
+  if (!msg) return;
+  
+  updateState(s => {
+    s.chat.push({ who: currentPlayer, msg, time: Date.now() });
+    if (s.chat.length > 50) s.chat = s.chat.slice(-50);
+  });
+  
+  input.value = '';
+  renderChat();
+  spawnFloatingHearts(1);
+}
+
+function renderChat() {
+  const s = getState();
+  const container = document.getElementById('chatMessages');
+  container.innerHTML = s.chat.slice(-20).map(c => 
+    `<div class="chat-msg ${c.who}">${c.who === 'smit' ? '💙 Smit' : '💗 Situ'}: ${escapeHtml(c.msg)}</div>`
+  ).join('');
+  container.scrollTop = container.scrollHeight;
+}
+
+function syncChat() {
+  renderChat();
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function syncScores() {
+  const s = getState();
+  const smitEl = document.getElementById('totalSmit');
+  const situEl = document.getElementById('totalSitu');
+  smitEl.textContent = s.smitScore;
+  situEl.textContent = s.situScore;
+}
+
+function addScore(who, pts) {
+  const s = updateState(st => {
+    if (who === 'smit') st.smitScore = (st.smitScore || 0) + pts;
+    else st.situScore = (st.situScore || 0) + pts;
+  });
+  
+  const el = document.getElementById(who === 'smit' ? 'totalSmit' : 'totalSitu');
+  el.classList.remove('bounce');
+  void el.offsetWidth;
+  el.classList.add('bounce');
+  syncScores();
+  
+  // Check win condition
+  if (s.smitScore >= 10 || s.situScore >= 10) {
+    const winner = s.smitScore >= 10 ? 'smit' : 'situ';
+    showWinner(winner);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// WINNER
+// ═══════════════════════════════════════════════
+function showWinner(who) {
+  const msgs = {
+    smit: ["Smit is the KING of love! 👑", "Situ, admit it — he's amazing! 😂💙"],
+    situ: ["Situ is the QUEEN! 👸", "Smit kneels before his queen! 😂💗"]
+  };
+  document.getElementById('winnerTitle').textContent = (who === 'smit' ? '💙 Smit' : '💗 Situ') + ' WINS! 🎉';
+  document.getElementById('winnerMsg').textContent = msgs[who][Math.floor(Math.random()*2)];
+  document.getElementById('winnerEmoji').textContent = who === 'smit' ? '💙' : '💗';
+  document.getElementById('winnerOverlay').style.display = 'flex';
+  spawnConfetti();
+  spawnFloatingHearts(10);
+}
+
+function closeWinner() {
+  document.getElementById('winnerOverlay').style.display = 'none';
+  updateState(s => { s.smitScore = 0; s.situScore = 0; });
+  syncScores();
+}
+
+// ═══════════════════════════════════════════════
+// FLOATING HEARTS
+// ═══════════════════════════════════════════════
+function spawnFloatingHearts(n = 5) {
+  const hearts = ['❤️','💕','💖','💗','💘','💝','💞','🥰','😍','✨'];
+  for (let i = 0; i < n; i++) {
+    setTimeout(() => {
+      const h = document.createElement('div');
+      h.className = 'floating-heart';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = Math.random() * 90 + '%';
+      h.style.bottom = '20px';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 3000);
+    }, i * 200);
+  }
+}
+
+function spawnConfetti() {
+  const colors = ['#ff4d7e','#ffd700','#a855f7','#4facfe','#00ff88'];
+  for (let i = 0; i < 60; i++) {
+    setTimeout(() => {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.cssText = `
+        position:fixed; z-index:999; width:${6+Math.random()*8}px; height:${6+Math.random()*8}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        left:${Math.random()*100}vw; top:-10px;
+        animation: confettiFall ${1.5+Math.random()*2}s ease-in forwards;
+        transform: rotate(${Math.random()*360}deg);
+        border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      `;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3500);
+    }, i * 50);
+  }
+}
+
+const confettiStyle = document.createElement('style');
+confettiStyle.textContent = `@keyframes confettiFall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }`;
+document.head.appendChild(confettiStyle);
+
+// ═══════════════════════════════════════════════
+// GAMES
+// ═══════════════════════════════════════════════
+let currentGame = null;
+
+function openGame(game) {
+  currentGame = game;
+  document.getElementById('gamePanel').style.display = 'block';
+  document.getElementById('gamePanel').scrollIntoView({ behavior: 'smooth' });
+  
+  const titles = { tod: '🎯 Truth or Dare!', emoji: '⚔️ Emoji War!', spin: '🍾 Spin the Bottle', quiz: '💡 Love Quiz' };
+  document.getElementById('gamePanelTitle').textContent = titles[game];
+  
+  const renderers = { tod: renderTOD, emoji: renderEmojiWar, spin: renderSpin, quiz: renderQuiz };
+  renderers[game]();
+}
+
+function closeGame() {
+  document.getElementById('gamePanel').style.display = 'none';
+  currentGame = null;
+}
+
+// ── TRUTH OR DARE ────────────────────────────────
+const truths = [
+  "What's one thing you've never told me but should? 👀",
+  "If you could change one thing about our relationship, what would it be? 🤔",
+  "What's the most embarrassing thing you've done for love? 😳",
+  "What song makes you think of me? 🎵",
+  "Have you ever stalked my social media? Be honest! 😂",
+  "What's your most embarrassing childhood memory? 🙈",
+  "What do you find most attractive about me? 😏",
+  "Have you ever cried watching a romantic movie? 🥹",
+  "What's your biggest fear in our relationship? 💭",
+  "Describe me in 3 words — no nice ones allowed! 😜"
+];
+
+const dares = [
+  "Send me a voice note singing 'I love you' right now! 🎤",
+  "Change your WhatsApp status to 'Situ/Smit is my soulmate' for 1 hour! 📱",
+  "Do 10 jumping jacks and send proof! 😂🏋️",
+  "Write a poem about me in 2 minutes — GO! ✍️",
+  "Send me the most romantic meme you can find right now! 🖼️",
+  "Text your mom 'I'm in love 😍' and show me the reaction! 😂",
+  "Dance to a Bollywood song and send a 5-second video! 💃",
+  "Give me a compliment using only food words! 🍕❤️",
+  "Describe our first meeting as a dramatic movie scene! 🎬",
+  "Send a selfie with the most ridiculous face right now! 🤪"
+];
+
+let todTurn = null;
+
+function renderTOD() {
+  document.getElementById('gameContent').innerHTML = `
+    <div class="tod-container">
+      <p style="color:rgba(255,255,255,0.5); font-size:0.85rem; margin-bottom:16px;">
+        Take turns! Each correct answer / completed dare = 1 point 🎯
+      </p>
+      <div style="font-size:0.9rem; margin-bottom:12px; font-weight:700; color:var(--gold);">
+        Whose turn? 👇
+      </div>
+      <div style="display:flex; gap:12px; justify-content:center; margin-bottom:16px;">
+        <button class="btn-secondary" onclick="todSetTurn('smit')" id="todSmit" style="color:var(--smit);">💙 Smit's Turn</button>
+        <button class="btn-secondary" onclick="todSetTurn('situ')" id="todSitu" style="color:var(--situ);">💗 Situ's Turn</button>
+      </div>
+      <div class="tod-choice">
+        <button class="tod-truth-btn" onclick="drawCard('truth')">💬 Truth</button>
+        <button class="tod-dare-btn" onclick="drawCard('dare')">🔥 Dare</button>
+      </div>
+      <div class="tod-card" id="todCard">Press Truth or Dare to get a card! 🃏</div>
+      <div style="display:flex; gap:10px; justify-content:center; margin-top:12px;">
+        <button class="btn-primary" onclick="completedTOD()" id="doneBtn" disabled>✅ Done! (+1 point)</button>
+        <button class="btn-secondary" onclick="skipTOD()">⏭️ Skip</button>
+      </div>
+    </div>
+  `;
+}
+
+function todSetTurn(who) {
+  todTurn = who;
+  document.getElementById('todSmit').style.border = who === 'smit' ? '2px solid var(--smit)' : '';
+  document.getElementById('todSitu').style.border = who === 'situ' ? '2px solid var(--situ)' : '';
+}
+
+function drawCard(type) {
+  const list = type === 'truth' ? truths : dares;
+  const text = list[Math.floor(Math.random() * list.length)];
+  document.getElementById('todCard').textContent = text;
+  document.getElementById('doneBtn').disabled = false;
+  spawnFloatingHearts(2);
+}
+
+function completedTOD() {
+  if (!currentPlayer) { alert('Select who you are first!'); return; }
+  const who = todTurn || currentPlayer;
+  addScore(who, 1);
+  document.getElementById('todCard').textContent = '🎉 +1 Point! Now switch turns!';
+  document.getElementById('doneBtn').disabled = true;
+  setStatus(`${who === 'smit' ? '💙 Smit' : '💗 Situ'} completed a challenge! +1 point! 🎯`);
+}
+
+function skipTOD() {
+  document.getElementById('todCard').textContent = 'Skipped! Pick again 😜';
+  document.getElementById('doneBtn').disabled = true;
+}
+
+// ── EMOJI WAR ────────────────────────────────────
+const emojis = ['🐱','🐶','🦁','🐯','🦊','🐻','🐼','🐨','🦄','🐸','🐙','🦋','🦅','🐲','🦖','👻','🤖','👾','🐉','🔥'];
+
+const emojiPower = {
+  '🐱':5,'🐶':6,'🦁':9,'🐯':8,'🦊':7,'🐻':7,'🐼':5,'🐨':4,'🦄':8,'🐸':3,
+  '🐙':6,'🦋':3,'🦅':7,'🐲':10,'🦖':9,'👻':8,'🤖':9,'👾':7,'🐉':10,'🔥':9
+};
+
+let smitEmoji = null, situEmoji = null;
+
+function renderEmojiWar() {
+  smitEmoji = null; situEmoji = null;
+  document.getElementById('gameContent').innerHTML = `
+    <div class="emoji-war">
+      <p style="color:rgba(255,255,255,0.5); font-size:0.85rem; text-align:center;">
+        Each player picks an emoji fighter. Hidden power levels decide who wins! 😂
+      </p>
+      <div class="battle-arena">
+        <div class="fighter">
+          <div class="fighter-emoji" id="smitFighter">❓</div>
+          <div class="fighter-name smit-name">💙 Smit</div>
+        </div>
+        <div class="vs-text">VS</div>
+        <div class="fighter">
+          <div class="fighter-emoji" id="situFighter">❓</div>
+          <div class="fighter-name situ-name">Situ 💗</div>
+        </div>
+      </div>
+      <div style="font-weight:700; font-size:0.9rem; color:var(--gold);">
+        ${currentPlayer ? `${currentPlayer === 'smit' ? '💙 Smit' : '💗 Situ'}, pick your fighter!` : '⚠️ Select who you are first!'}
+      </div>
+      <div class="emoji-grid" id="emojiGrid">
+        ${emojis.map(e => `<div class="emoji-pick" onclick="pickEmoji('${e}')">${e}</div>`).join('')}
+      </div>
+      <div id="emojiResult" style="text-align:center; padding:12px; font-weight:700; min-height:40px;"></div>
+      <button class="btn-primary" onclick="battleEmoji()" id="battleBtn" disabled>⚔️ BATTLE!</button>
+    </div>
+  `;
+}
+
+function pickEmoji(e) {
+  if (!currentPlayer) { alert('Select who you are first!'); return; }
+  
+  if (currentPlayer === 'smit') {
+    smitEmoji = e;
+    document.getElementById('smitFighter').textContent = e;
+  } else {
+    situEmoji = e;
+    document.getElementById('situFighter').textContent = e;
+  }
+  
+  document.querySelectorAll('.emoji-pick').forEach(el => {
+    el.classList.toggle('selected', el.textContent === e && ((currentPlayer === 'smit' && el.textContent === smitEmoji) || (currentPlayer === 'situ' && el.textContent === situEmoji)));
+  });
+  
+  document.getElementById('emojiResult').textContent = `${currentPlayer === 'smit' ? '💙 Smit' : '💗 Situ'} chose ${e}! Now the other picks! 👀`;
+  
+  if (smitEmoji && situEmoji) {
+    document.getElementById('battleBtn').disabled = false;
+    document.getElementById('emojiResult').textContent = 'Both fighters ready! Hit BATTLE! ⚔️';
+  }
+}
+
+function battleEmoji() {
+  if (!smitEmoji || !situEmoji) return;
+  
+  const sp = emojiPower[smitEmoji] + Math.floor(Math.random() * 4);
+  const gp = emojiPower[situEmoji] + Math.floor(Math.random() * 4);
+  
+  let result, winner;
+  if (sp > gp) {
+    winner = 'smit';
+    result = `💙 Smit's ${smitEmoji} (power: ${sp}) DESTROYS Situ's ${situEmoji} (power: ${gp})! SMIT WINS! 🏆`;
+  } else if (gp > sp) {
+    winner = 'situ';
+    result = `💗 Situ's ${situEmoji} (power: ${gp}) CRUSHES Smit's ${smitEmoji} (power: ${sp})! SITU WINS! 👸`;
+  } else {
+    result = `⚡ IT'S A TIE! Both fighters had equal power ${sp}! Draw! 😂`;
+    winner = null;
+  }
+  
+  document.getElementById('emojiResult').textContent = result;
+  
+  if (winner) {
+    addScore(winner, 1);
+    setStatus(`${smitEmoji} vs ${situEmoji} — ${winner === 'smit' ? '💙 Smit' : '💗 Situ'} wins! +1 point!`);
+  }
+  
+  // Reset for next round
+  setTimeout(() => {
+    smitEmoji = null; situEmoji = null;
+    document.getElementById('smitFighter').textContent = '❓';
+    document.getElementById('situFighter').textContent = '❓';
+    document.getElementById('battleBtn').disabled = true;
+    document.getElementById('emojiResult').textContent = 'Pick again for next round! 😄';
+  }, 3000);
+}
+
+// ── SPIN THE BOTTLE ───────────────────────────────
+const spinResults = {
+  smit: [
+    "💋 Give Situ a virtual kiss right now!",
+    "📱 Send Situ your most embarrassing photo!",
+    "🎵 Sing 5 seconds of a romantic song via voice note!",
+    "💌 Write Situ a 3-sentence love letter right now!",
+    "🤗 Tell Situ 3 things you love about her!",
+    "🎭 Roast yourself in 2 sentences!",
+    "👑 Call Situ 'My Queen' for the next 10 mins!",
+    "🥰 Describe your perfect date with Situ!"
+  ],
+  situ: [
+    "💋 Send Smit a flying kiss GIF!",
+    "🎤 Voice note: Say 'Smit is my favourite person' in 3 languages!",
+    "📸 Send your cutest selfie right now!",
+    "💌 Write what you love most about Smit!",
+    "😂 Tell Smit your most embarrassing story!",
+    "👑 Call Smit 'My King' for the next 10 mins!",
+    "🎵 Name a song that perfectly describes Smit!",
+    "🥰 What's your favourite memory with Smit?"
+  ]
+};
+
+let bottleAngle = 0;
+let spinning = false;
+
+function renderSpin() {
+  document.getElementById('gameContent').innerHTML = `
+    <div class="spin-container">
+      <p style="color:rgba(255,255,255,0.5); font-size:0.85rem; margin-bottom:16px;">
+        Tap the bottle to spin! It'll land on Smit or Situ with a challenge! 💝
+      </p>
+      <div class="bottle-wrapper">
+        <span class="bottle" id="bottle" onclick="spinBottle()">🍾</span>
+      </div>
+      <div class="spin-result" id="spinResult">Tap the bottle to spin! 🍾</div>
+      <button class="btn-primary" onclick="spinBottle()" style="margin-top:8px;" id="spinBtn">🌀 SPIN!</button>
+    </div>
+  `;
+}
+
+function spinBottle() {
+  if (spinning) return;
+  spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  
+  const extraSpins = 3 + Math.floor(Math.random() * 5);
+  const finalAngle = bottleAngle + (extraSpins * 360) + Math.floor(Math.random() * 360);
+  bottleAngle = finalAngle;
+  
+  const bottle = document.getElementById('bottle');
+  bottle.style.transform = `rotate(${finalAngle}deg)`;
+  
+  setTimeout(() => {
+    spinning = false;
+    document.getElementById('spinBtn').disabled = false;
+    
+    const who = finalAngle % 360 < 180 ? 'smit' : 'situ';
+    const challenges = spinResults[who];
+    const challenge = challenges[Math.floor(Math.random() * challenges.length)];
+    
+    document.getElementById('spinResult').innerHTML = 
+      `<span style="color:${who === 'smit' ? 'var(--smit)' : 'var(--situ)'}">
+        ${who === 'smit' ? '💙 Smit' : '💗 Situ'}, your challenge: 
+      </span><br><br>${challenge}`;
+    
+    addScore(who === 'smit' ? 'situ' : 'smit', 1); // Spinner's partner gets a point if challenge is completed
+    spawnFloatingHearts(3);
+  }, 3200);
+}
+
+// ── LOVE QUIZ ─────────────────────────────────────
+const quizQuestions = [
+  {
+    q: "What's Smit's favourite thing to do? 🤔",
+    opts: ["Watch cricket 🏏", "Cook biryani 🍛", "Sleep 😴", "Work on websites 💻"],
+    ans: 3, pts: { smit: 'situ', situ: 'smit' }
+  },
+  {
+    q: "If Situ could eat only one food forever, she'd pick... 🍽️",
+    opts: ["Pizza 🍕", "Gujrati thali 🥘", "Ice cream 🍦", "Maggi 🍜"],
+    ans: 1, pts: { smit: 'smit', situ: 'situ' }
+  },
+  {
+    q: "What would Smit do on a lazy Sunday? ☀️",
+    opts: ["Netflix binge 📺", "Go to gym 🏋️", "Code something 👨‍💻", "Sleep till 2pm 😴"],
+    ans: 3, pts: { smit: 'situ', situ: 'smit' }
+  },
+  {
+    q: "Situ's love language is... 💕",
+    opts: ["Acts of service 🛠️", "Quality time ⏰", "Words of affirmation 💬", "Gifts 🎁"],
+    ans: 1, pts: { smit: 'smit', situ: 'situ' }
+  },
+  {
+    q: "Their couple song is... 🎵",
+    opts: ["Tum Hi Ho 🎶", "Raataan Lambiyan 🌙", "Kesariya 💛", "Tera Ban Jaunga 💕"],
+    ans: 2, pts: { smit: 'smit', situ: 'situ' }
+  },
+  {
+    q: "Who said 'I love you' first? 💌",
+    opts: ["Smit did 💙", "Situ did 💗", "They said it together 💞", "Neither, it's complicated 😅"],
+    ans: 0, pts: { smit: 'smit', situ: 'situ' }
+  }
+];
+
+let quizIdx = 0;
+let quizAnswered = false;
+
+function renderQuiz() {
+  quizIdx = 0;
+  quizAnswered = false;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  if (quizIdx >= quizQuestions.length) {
+    document.getElementById('gameContent').innerHTML = `
+      <div style="text-align:center; padding:20px;">
+        <div style="font-size:3rem; margin-bottom:12px;">🎉</div>
+        <div style="font-family: 'Pacifico', cursive; font-size:1.5rem; color:var(--gold);">Quiz Complete!</div>
+        <p style="color:rgba(255,255,255,0.5); margin:12px 0;">Check the scoreboard to see who knows who better! 💕</p>
+        <button class="btn-primary" onclick="renderQuiz()">🔄 Play Again</button>
+      </div>
+    `;
+    return;
+  }
+  
+  const q = quizQuestions[quizIdx];
+  quizAnswered = false;
+  
+  document.getElementById('gameContent').innerHTML = `
+    <div>
+      <div style="font-size:0.8rem; color:rgba(255,255,255,0.4); margin-bottom:8px;">
+        Question ${quizIdx + 1} / ${quizQuestions.length}
+      </div>
+      <div class="quiz-q">${q.q}</div>
+      <div class="quiz-options">
+        ${q.opts.map((opt, i) => `<div class="quiz-opt" onclick="answerQuiz(${i})" id="qopt${i}">${opt}</div>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function answerQuiz(chosen) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  
+  const q = quizQuestions[quizIdx];
+  const correct = chosen === q.ans;
+  
+  document.getElementById('qopt' + chosen).classList.add(correct ? 'correct' : 'wrong');
+  if (!correct) document.getElementById('qopt' + q.ans).classList.add('correct');
+  
+  if (correct && currentPlayer) {
+    addScore(currentPlayer, 1);
+    setStatus(`✅ Correct! ${currentPlayer === 'smit' ? '💙 Smit' : '💗 Situ'} gets a point!`);
+  } else if (!correct) {
+    setStatus(`❌ Wrong! The answer was: ${quizQuestions[quizIdx].opts[q.ans]}`);
+  }
+  
+  setTimeout(() => {
+    quizIdx++;
+    renderQuizQuestion();
+  }, 1800);
+}
+
+// ── HELPERS ──────────────────────────────────────
+function setStatus(msg) {
+  document.getElementById('statusBar').textContent = msg;
+}
+
+// Init
+window.addEventListener('load', () => {
+  renderChat();
+  renderOnline();
+});
+</script>
+</body>
+</html>
